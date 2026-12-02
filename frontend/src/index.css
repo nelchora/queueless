@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-tup: #b71c2b;
+  --color-tup-dark: #7a0010;
+  --color-tup-light: #fbeaea;
+  --color-panel: #5a3d3f;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: linear-gradient(to bottom, #fdf1f1, #e3858b) fixed;
+  color: #171717;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button {
+  cursor: pointer;
+}
