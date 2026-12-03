@@ -74,12 +74,12 @@ function AccountView({ user, onLogout }) {
           aria-label="Profile"
           className="flex flex-col items-center border border-gray-300 bg-white p-8 text-center shadow-sm"
         >
-          <span
-            className="flex h-24 w-24 items-center justify-center bg-tup-dark text-4xl font-bold text-white"
-            aria-hidden="true"
-          >
-            {getInitials(user.full_name)}
-          </span>
+          <img
+            src="https://i.pinimg.com/736x/32/9b/54/329b54d07444f009b0634f438db9a449.jpg"
+            alt={`${user.full_name} profile picture`}
+            referrerPolicy="no-referrer"
+            className="h-24 w-24 object-cover"
+          />
           <h2 className="mt-5 break-words text-xl font-bold">{user.full_name}</h2>
           <p className="mt-1 break-all text-sm text-gray-600">{user.email}</p>
           <span className="mt-4 bg-tup-light px-3 py-1 text-xs font-semibold uppercase tracking-wide text-tup-dark">
@@ -260,7 +260,7 @@ export default function LoginPage() {
               required
               type="email"
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder="@tup.edu.ph.com"
               value={form.email}
               onChange={update("email")}
               className={inputClass}
