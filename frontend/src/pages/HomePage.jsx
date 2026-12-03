@@ -123,8 +123,14 @@ function NextAppointment({ appointment, loading }) {
   if (!appointment) {
     return (
       <section aria-label="Your next appointment" className={shell}>
-        <div className="flex items-center justify-center bg-tup-dark p-6 text-white">
-          <CalendarCheck size={56} aria-hidden="true" />
+        <div className="relative flex min-h-[200px] items-center justify-center overflow-hidden bg-tup-dark p-6 text-white">
+          <img
+            src="https://tup.edu.ph/news_images/635558.jpg"
+            alt=""
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div className="absolute inset-0 bg-tup-dark/65" aria-hidden="true" />
         </div>
         <div className="flex flex-col justify-between gap-6 p-6">
           <div>
@@ -253,8 +259,8 @@ export default function HomePage() {
               ? role === "staff"
                 ? "Here is what you can manage today."
                 : role === "admin"
-                ? "Manage announcements and accounts."
-                : "What would you like to do today?"
+                  ? "Manage announcements and accounts."
+                  : "What would you like to do today?"
               : "Book a schedule, send requests like a TOR online, and track your queue number for the registrar, cashier, and other offices."}
           </p>
 
