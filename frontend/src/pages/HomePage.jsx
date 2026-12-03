@@ -19,7 +19,7 @@ import {
   LogIn,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
-import { fetchNextAppointment } from "../services/api";
+import { fetchNextAppointment, getAnnouncements } from "../services/api";
 import MiniCalendar from "../components/MiniCalendar";
 import AnnouncementsCard from "../components/AnnouncementsCard";
 
@@ -65,19 +65,19 @@ function actionsFor(role) {
   return studentActions;
 }
 
-function ActionCard({ to, icon: Icon, title, text, index }) {
+function ActionButton({ to, icon: Icon, title, text, index }) {
   return (
     <Link
       to={to}
-      className="group relative flex flex-col border border-gray-200 bg-white p-5 pt-10 text-gray-900 shadow-sm transition hover:border-tup hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-tup"
+      title={text}
+      className="flex items-center gap-3 border border-gray-300 bg-white p-4 text-gray-900 shadow-sm transition hover:border-tup hover:bg-tup-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-tup"
     >
       <span
-        className={`${badgeColors[index % badgeColors.length]} absolute -top-5 left-5 flex h-12 w-12 items-center justify-center text-white shadow-md`}
+        className={`${badgeColors[index % badgeColors.length]} flex h-10 w-10 shrink-0 items-center justify-center text-white`}
       >
-        <Icon size={24} aria-hidden="true" />
+        <Icon size={20} aria-hidden="true" />
       </span>
-      <span className="block font-semibold">{title}</span>
-      <span className="mt-1 block text-sm text-gray-600">{text}</span>
+      <span className="font-semibold">{title}</span>
     </Link>
   );
 }
@@ -102,9 +102,12 @@ function formatDate(value) {
 }
 
 function NextAppointment({ appointment, loading }) {
+  const shell = "grid border border-gray-300 bg-white text-gray-900 sm:grid-cols-[200px_1fr]";
+  const label = "text-xs font-semibold uppercase tracking-widest text-gray-600";
+
   if (loading) {
     return (
-      <div className="flex-1 bg-white p-6 text-gray-600 shadow-sm">
+      <div className="flex items-center justify-center border border-gray-300 bg-white p-6 text-gray-600">
         Checking your appointments...
       </div>
     );
@@ -112,21 +115,26 @@ function NextAppointment({ appointment, loading }) {
 
   if (!appointment) {
     return (
-      <div className="flex flex-1 flex-col justify-between gap-6 bg-white p-6 text-gray-900 shadow-sm">
-        <div className="flex flex-col gap-4">
-          <CalendarCheck className="text-tup" size={32} aria-hidden="true" />
-          <div>
-            <p className="font-semibold">No upcoming appointments</p>
-            <p className="text-sm text-gray-600">Book a slot to get a queue number.</p>
-          </div>
+      <section aria-label="Your next appointment" className={shell}>
+        <div className="flex items-center justify-center bg-tup-dark p-6 text-white">
+          <CalendarCheck size={56} aria-hidden="true" />
         </div>
-        <Link
-          to="/services"
-          className="rounded-md bg-tup px-5 py-2 text-center font-semibold text-white hover:bg-tup-dark"
-        >
-          Book now
-        </Link>
-      </div>
+        <div className="flex flex-col justify-between gap-6 p-6">
+          <div>
+            <p className={label}>Your next appointment</p>
+            <p className="mt-2 text-xl font-bold">No upcoming appointments</p>
+            <p className="mt-1 text-gray-600">
+              Book a slot to get a queue number and skip the long line.
+            </p>
+          </div>
+          <Link
+            to="/services"
+            className="self-start rounded-md bg-tup px-6 py-2 font-semibold text-white hover:bg-tup-dark"
+          >
+            Book an appointment
+          </Link>
+        </div>
+      </section>
     );
   }
 
@@ -138,34 +146,37 @@ function NextAppointment({ appointment, loading }) {
   const wait = appointment.estimated_wait ?? appointment.estimated_waiting_time;
 
   return (
-    <div className="flex flex-1 flex-col justify-between gap-6 bg-white p-6 text-gray-900 shadow-sm">
-      <div className="flex flex-col gap-4">
-        <div className="border-b border-gray-200 pb-4 text-center">
-          <p className="text-sm text-gray-600">Your queue number</p>
-          <p className="text-5xl font-bold text-tup">{queueNo ?? "-"}</p>
-        </div>
+    <section aria-label="Your next appointment" className={shell}>
+      <div className="flex flex-col items-center justify-center bg-tup-dark p-6 text-white">
+        <p className="text-xs font-semibold uppercase tracking-widest text-red-100">Queue number</p>
+        <p className="mt-1 text-6xl font-bold">{queueNo ?? "-"}</p>
+      </div>
+      <div className="flex flex-col justify-between gap-6 p-6">
         <div>
-          <p className="text-lg font-semibold">
+          <p className={label}>Your next appointment</p>
+          <p className="mt-2 text-xl font-bold">
             {office}
             {service && <span className="font-normal text-gray-600"> - {service}</span>}
           </p>
-          <p className="text-gray-600">
-            {[date, time].filter(Boolean).join(" at ")}
-          </p>
+          <p className="mt-1 text-gray-600">{[date, time].filter(Boolean).join(" at ")}</p>
           {wait != null && (
             <p className="mt-1 text-sm text-gray-600">
-              Estimated wait: <span className="font-semibold text-gray-900">{wait}{typeof wait === "number" ? " min" : ""}</span>
+              Estimated wait:{" "}
+              <span className="font-semibold text-gray-900">
+                {wait}
+                {typeof wait === "number" ? " min" : ""}
+              </span>
             </p>
           )}
         </div>
+        <Link
+          to="/queue"
+          className="self-start rounded-md border border-tup px-6 py-2 font-semibold text-tup hover:bg-tup hover:text-white"
+        >
+          View queue status
+        </Link>
       </div>
-      <Link
-        to="/queue"
-        className="rounded-md border border-tup px-5 py-2 text-center font-semibold text-tup hover:bg-tup hover:text-white"
-      >
-        View queue status
-      </Link>
-    </div>
+    </section>
   );
 }
 
@@ -176,6 +187,17 @@ export default function HomePage() {
 
   const [appointment, setAppointment] = useState(null);
   const [loadingAppt, setLoadingAppt] = useState(false);
+  const [announcements, setAnnouncements] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getAnnouncements()
+      .then((res) => active && setAnnouncements(Array.isArray(res.data) ? res.data : []))
+      .catch(() => active && setAnnouncements([]));
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!isStudent) return undefined;
@@ -192,6 +214,7 @@ export default function HomePage() {
   }, [user?.email, isStudent]);
 
   const firstName = user?.full_name?.split(" ")[0];
+  const latest = announcements ? announcements.slice(0, 3) : null;
 
   return (
     <main className="flex-1">
@@ -265,38 +288,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-6xl space-y-10 px-5 py-12">
-        <div className="grid gap-6 md:grid-cols-[320px_1fr]">
-          <MiniCalendar />
-          <AnnouncementsCard />
+      <div className="mx-auto max-w-6xl space-y-8 px-5 py-10">
+        <div className="grid gap-6 md:grid-cols-[1fr_320px]">
+          {isStudent ? (
+            <NextAppointment appointment={appointment} loading={loadingAppt} />
+          ) : (
+            <AnnouncementsCard items={latest} />
+          )}
+          <MiniCalendar events={announcements || []} />
         </div>
 
-        {user && (
-          <div className={`grid gap-6 ${isStudent ? "md:grid-cols-[320px_1fr]" : ""}`}>
-            {isStudent && (
-              <section className="flex flex-col" aria-labelledby="next-appt-title">
-                <h2 id="next-appt-title" className="text-2xl font-bold text-gray-900">
-                  Your next appointment
-                </h2>
-                <div className="mt-8 flex flex-1 flex-col">
-                  <NextAppointment appointment={appointment} loading={loadingAppt} />
-                </div>
-              </section>
-            )}
+        {isStudent && <AnnouncementsCard items={latest} />}
 
-            <section aria-labelledby="actions-title">
-              <h2 id="actions-title" className="text-2xl font-bold text-gray-900">
-                Quick actions
-              </h2>
-              <div
-                className={`mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 ${isStudent ? "" : "lg:grid-cols-4"}`}
-              >
-                {actionsFor(role).map((a, i) => (
-                  <ActionCard key={a.title} {...a} index={i} />
-                ))}
-              </div>
-            </section>
-          </div>
+        {user && (
+          <section aria-labelledby="actions-title">
+            <h2 id="actions-title" className="mb-4 text-xl font-bold text-gray-900">
+              Quick actions
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {actionsFor(role).map((a, i) => (
+                <ActionButton key={a.title} {...a} index={i} />
+              ))}
+            </div>
+          </section>
         )}
       </div>
 
