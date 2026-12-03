@@ -30,7 +30,6 @@ function signToken(user) {
   );
 }
 
-// Checks that the request has a valid token
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : null;
@@ -43,7 +42,6 @@ function requireAuth(req, res, next) {
   }
 }
 
-// Checks that the logged-in user has one of the allowed roles
 function requireRole(...roles) {
   return (req, res, next) => {
     if (!roles.includes(req.user?.role)) {
@@ -122,7 +120,6 @@ app.post("/api/auth/login", async (req, res) => {
       return res.status(403).json({ message: "This account is deactivated. Contact an administrator." });
     }
 
-    // The chosen login type must match the account's role
     if (login_as === "student" && user.role !== "student") {
       return res.status(403).json({ message: "This is a staff account. Please choose Staff." });
     }
@@ -138,7 +135,6 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
-// Test routes for checking the token and roles
 app.get("/api/auth/me", requireAuth, (req, res) => {
   res.json(req.user);
 });

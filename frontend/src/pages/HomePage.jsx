@@ -44,6 +44,8 @@ const adminActions = [
 
 const badgeColors = ["bg-tup-dark", "bg-tup", "bg-panel", "bg-[#a3333d]"];
 
+const roleLabels = { student: "Student", staff: "Staff", admin: "Administrator" };
+
 const officeTiles = [
   { icon: FileText, label: "Registrar", office: "Registrar", color: "bg-tup-dark" },
   { icon: Banknote, label: "Cashier", office: "Cashier", color: "bg-tup" },
@@ -58,6 +60,11 @@ const steps = [
   { title: "Get your queue number", text: "It appears on this page right after you book." },
   { title: "Get served", text: "Arrive on time. Slots are released if you do not show up." },
 ];
+
+const heroPrimary =
+  "inline-flex items-center gap-2 rounded-md bg-white px-6 py-3 font-semibold text-tup hover:bg-tup-light";
+const heroSecondary =
+  "inline-flex items-center gap-2 rounded-md border border-white px-6 py-3 font-semibold text-white hover:bg-white/10";
 
 function actionsFor(role) {
   if (role === "admin") return adminActions;
@@ -215,25 +222,33 @@ export default function HomePage() {
 
   const firstName = user?.full_name?.split(" ")[0];
   const latest = announcements ? announcements.slice(0, 3) : null;
+  const eyebrow = user ? `TUP Manila · ${roleLabels[role] || "Student"}` : "TUP Manila";
 
   return (
     <main className="flex-1">
       <section className="relative overflow-hidden bg-tup-dark text-white">
         <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/tup-building.jpg')" }}
+          className="absolute inset-y-0 right-0 w-full bg-cover md:w-3/5"
+          style={{
+            backgroundImage: "url('/tup-building.jpg')",
+            backgroundPosition: "center 35%",
+            maskImage: "linear-gradient(to right, transparent, black 40%)",
+            WebkitMaskImage: "linear-gradient(to right, transparent, black 40%)",
+          }}
           aria-hidden="true"
         />
+        <div className="absolute inset-0 bg-tup-dark/75 md:hidden" aria-hidden="true" />
         <div
-          className="absolute inset-0 bg-gradient-to-r from-tup-dark/95 via-tup-dark/60 to-transparent"
+          className="absolute inset-y-0 left-0 hidden w-1/2 bg-gradient-to-r from-tup-dark/60 to-transparent md:block"
           aria-hidden="true"
         />
 
-        <div className="relative mx-auto max-w-6xl px-5 py-20 md:py-28">
+        <div className="relative mx-auto max-w-6xl px-5 py-10 md:py-12">
+          <p className="text-xs font-semibold uppercase tracking-widest text-red-100">{eyebrow}</p>
           <h1 className="hero-in mt-2 max-w-2xl text-4xl font-bold md:text-5xl">
             {user ? `Welcome, ${firstName}!` : "Skip the line. Book your visit online."}
           </h1>
-          <p className="mt-4 max-w-xl text-lg text-red-100">
+          <p className="mt-3 max-w-xl text-lg text-red-100">
             {user
               ? role === "staff"
                 ? "Here is what you can manage today."
@@ -243,46 +258,46 @@ export default function HomePage() {
               : "Book a schedule, send requests like a TOR online, and track your queue number for the registrar, cashier, and other offices."}
           </p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3">
             {!user && (
               <>
-                <Link
-                  to="/login"
-                  className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 font-semibold text-tup hover:bg-tup-light"
-                >
+                <Link to="/login" className={heroPrimary}>
                   <LogIn size={18} aria-hidden="true" /> Sign in
                 </Link>
-                <Link
-                  to="/login"
-                  className="inline-flex items-center gap-2 rounded-lg border border-white px-6 py-3 font-semibold text-white hover:bg-white/10"
-                >
+                <Link to="/login" className={heroSecondary}>
                   <UserPlus size={18} aria-hidden="true" /> Create account
                 </Link>
               </>
             )}
             {isStudent && (
-              <Link
-                to="/services"
-                className="rounded-lg bg-white px-6 py-3 font-semibold text-tup hover:bg-tup-light"
-              >
-                View services
-              </Link>
+              <>
+                <Link to="/services" className={heroPrimary}>
+                  View services
+                </Link>
+                <Link to="/queue" className={heroSecondary}>
+                  My queue number
+                </Link>
+              </>
             )}
             {role === "staff" && (
-              <Link
-                to="/staff/queue"
-                className="rounded-lg bg-white px-6 py-3 font-semibold text-tup hover:bg-tup-light"
-              >
-                Go to today's queue
-              </Link>
+              <>
+                <Link to="/staff/queue" className={heroPrimary}>
+                  Go to today's queue
+                </Link>
+                <Link to="/staff/requests" className={heroSecondary}>
+                  Requests
+                </Link>
+              </>
             )}
             {role === "admin" && (
-              <Link
-                to="/admin/announcements"
-                className="rounded-lg bg-white px-6 py-3 font-semibold text-tup hover:bg-tup-light"
-              >
-                Post an announcement
-              </Link>
+              <>
+                <Link to="/admin/announcements" className={heroPrimary}>
+                  Post an announcement
+                </Link>
+                <Link to="/admin/accounts" className={heroSecondary}>
+                  Manage accounts
+                </Link>
+              </>
             )}
           </div>
         </div>
@@ -338,7 +353,7 @@ export default function HomePage() {
               </p>
               <Link
                 to="/services"
-                className="mt-6 inline-block rounded-full bg-tup px-7 py-3 text-sm font-bold uppercase tracking-wide text-white hover:bg-tup-dark"
+                className="mt-6 inline-block rounded-md bg-tup px-7 py-3 text-sm font-bold uppercase tracking-wide text-white hover:bg-tup-dark"
               >
                 Appointment now
               </Link>

@@ -179,7 +179,7 @@ export default function AdminAnnouncementsPage() {
 
         <ul className="space-y-3">
           {items.map((a) => (
-            <li key={a.id} className="rounded-lg border-l-4 border-tup bg-white p-4 shadow-sm">
+            <li key={a.id} className="rounded-lg bg-white p-4 shadow-sm">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{a.title}</p>

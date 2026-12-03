@@ -16,7 +16,6 @@ async function requireAuth(req, res, next) {
   }
 
   try {
-    // Load the account fresh, so role changes and deactivation apply right away
     const [rows] = await pool.query(
       "SELECT id, full_name, email, role, office_id, is_active FROM users WHERE id = ?",
       [payload.id]
