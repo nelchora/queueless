@@ -124,7 +124,7 @@ export default function StaffRatingsPage() {
             ) : (
               <ul className="space-y-3">
                 {data.comments.map((c) => (
-                  <li key={c.id} className="rounded-lg border-l-4 border-tup bg-white p-4 shadow-sm">
+                  <li key={c.id} className="rounded-lg bg-white p-4 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-semibold">{c.service_name}</p>
                       <Stars value={c.rating} />
